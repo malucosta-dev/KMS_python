@@ -1,0 +1,7 @@
+pessoas = {
+    "funcionarios": {},
+    "externos": {}
+}
+
+reunioes = {
+}
