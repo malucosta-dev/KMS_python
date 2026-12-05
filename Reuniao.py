@@ -100,15 +100,27 @@ class Reuniao():
     def atualizarParticipantes(self, escolha:str, participantes:list[tuple[str, str]]):
         match(escolha):
             case("adicionar"):
+                emailsUsados = [] # Checagem de duplicidade
+                participantesValidos = [] 
+
                 for email, papel in participantes:
+                    # Testa se participante já está na reuniao
                     for participante in self.participantes:
                         if email == participante.email:
                             print("Participante já está na reuniao.")
                             return False
-                        
-                for email, papel in participantes:
-                    self.participantes.append(ParticipanteReuniao(email, papel))
 
+                    # Teste de duplicidade
+                    if email in emailsUsados:
+                        print("Conflito! Dois participantes com mesmo email enviados ao mesmo tempo.")
+                        return False
+
+                    # Se tudo der certo, vai para a lista de emails usados e participantes validos
+                    emailsUsados.append(email)
+                    participantesValidos.append(tuple([email, papel]))
+
+                # Só adiciona efetivamente os participantes se todos os testes passarem
+                [self.participantes.append(ParticipanteReuniao(email, papel)) for email, papel in participantesValidos]
                 print("Participantes adicionados com sucesso.")
                 self.status = "a validar"
                 return True
@@ -117,11 +129,29 @@ class Reuniao():
                 if not self.participantes:
                     print("Erro! Nao ha participantes na reuniao.")
                     return False
-                for participante in self.participantes:
-                    for tupla in participantes:
+
+                # Guarda participantes e tuplas validas
+                participantesValidos = []
+                tuplasValidas = []
+                for tupla in participantes:
+
+                    # Variavel para checar se encontramos ou nao um participante
+                    encontrado = False
+                    for participante in self.participantes:
+                        
+                        # Se tiver correspondencia, adicionar tupla e participante para a lista de validos
                         if participante.email == tupla[0]:
-                            participante.setEmail(tupla[0])
-                            participante.setPapel(tupla[1])
+                            participantesValidos.append(participante)
+                            tuplasValidas.append(tupla)
+                            encontrado = True
+                            break
+
+                    # Se nao encontrado, quebra o metodo antes de atualizar os valores
+                    if not encontrado:
+                        print(f"participante '{tupla[0]}' nao encontrado. Tente novamente")
+                        return False
+
+                [participantesValidos[i].setEmailPapel(tuplasValidas[i][0], tuplasValidas[i][1]) for i in range(len(participantesValidos))]
                 print("Participantes editados com sucesso.")
                 self.status = "a validar"
                 return True
@@ -130,13 +160,34 @@ class Reuniao():
                 if not self.participantes:
                     print("Erro! Nao ha participantes na reuniao.")
                     return False
-                for participante in self.participantes[:]:
-                    for tupla in participantes:
-                        if participante.email == tupla[0]:
-                            self.participantes.remove(participante)
-                print("Participantes removidos com sucesso.")
+                
+                # Guarda email validos
+                participantesValidos = []
+                for email, papel in participantes:
+                
+                    # Variavel para checar se encontramos ou nao um participante
+                    encontrado = False
+                    for participante in self.participantes:
+                
+                        # Se tiver correspondencia, adicionar email e participante para a lista de validos
+                        if participante.email == email:
+                            participantesValidos.append(participante)
+                            encontrado = True
+                            break
+                
+                    # Se nao encontrado, quebra o metodo antes de atualizar os valores
+                    if not encontrado:
+                        print(f"participante '{email}' nao encontrado. Tente novamente")
+                        return False
+                
+                [self.participantes.remove(participantesValidos[i]) for i in range(len(participantesValidos))]
+                print("Participantes excluidos com sucesso.")
                 self.status = "a validar"
                 return True
+
+            case _:
+                print("Erro! Metodo invalido. Apenas 'excluir', 'adicionar' e 'editar'")
+
         return False
 
     def cadastrarReuniao(self):
@@ -181,6 +232,10 @@ class ParticipanteReuniao():
             self.email = email
             self.papel = papel
 
+    def setEmailPapel(self, email, papel):
+        self.email = email
+        self.papel = papel
+
     def setEmail(self, email):
         self.email = email
 
@@ -190,10 +245,11 @@ class ParticipanteReuniao():
 reuniao = Reuniao("Teste", [("catarina@", "Emissor"), ("luiza@", "Revisor"), ("lucas@", "Padrao")])
 reuniao.atualizarHora("15:00", "16:00")
 reuniao.atualizarData("24/12/2026")
-reuniao.cadastrarReuniao()
+reuniao.atualizarParticipantes("excluir", [("catarina@", None)])
 reuniao.exibiReuniao()
-
-
-
-# self.data.strftime("%d/%m/%Y")
-# self.horaInicio.strftime("%H:%M")
+reuniao.atualizarParticipantes("adicionar", [("catarina@", "Emissor")])
+reuniao.exibiReuniao()
+reuniao.atualizarParticipantes("editar", [("catarina@", "Padrao")])
+reuniao.exibiReuniao()
+reuniao.atualizarParticipantes("a", [("catarina@", "Padrao")])
+reuniao.cadastrarReuniao()
