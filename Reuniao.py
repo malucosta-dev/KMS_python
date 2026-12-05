@@ -1,39 +1,69 @@
+import random
 import datetime
-from Dados import reunioes
+from Dados import reunioes, funcionarios, externos
 
 class Reuniao():
-    def __init__(self, codigoReuniao, titulo, participantes):
-        self.codigoReuniao = codigoReuniao
+    def __init__(self, titulo:str, participantes:list[tuple[str, str]]):
+        self.codigoReuniao = "".join(str(n) for n in (random.choices(range(9), k=5)))
         self.titulo = titulo
+        self.status = "a validar"
         self.data = None
         self.horaInicio = None
         self.horaFim = None
-        self.participantes = participantes
+        self.participantes = [ParticipanteReuniao(email, papel) for email, papel in participantes]
 
-    # Checa se data ou horário são válidos
-    def validarHorario(self):
+    # Checa reuniao eh valida
+    def validarReuniao(self):
+
+        #DATA E HORA
         if (self.data == None) or (self.horaFim == None) or (self.horaInicio == None):
-            print("Data ou horários vazios.")
-            return False
-        elif self.data >= datetime.date.today():
-            return True
-        else:
-            print("Data inválida. Precisa ser igual o maior que hoje")
+            print("Data ou horarios vazios. Por favor, atualize esses dados.")
+            self.status = "invalida"
             return False
 
-    def atualizarHora(self, data, horaInicio, horaFim):
+        #PARTICIPANTES
+        if len(self.participantes) < 2:
+            print("Reuniao invalida. Reuniao precisa ter, no minmo, 2 participantes.")
+            self.status = "invalida"
+            return False
+
+        if len(self.participantes) > 10:
+            print("Reuniao invalida. No maximo 10 participantes podem estar na reuniao.")
+            self.status = "invalida"
+            return False
+
+        self.status = "valida"
+        return True
+
+    # Atualiza data da reuniao 
+    def atualizarData(self, data:str):
         try:
-            # DATA
             dataFormatada = data.split("/")
             if len(dataFormatada) != 3:
-                raise ValueError("Data deve estar no formato DD/MM/AAAA.")
+                print("Data deve estar no formato DD/MM/AAAA.")
+                return False
             
             dia = int(dataFormatada[0])
             mes = int(dataFormatada[1])
             ano = int(dataFormatada[2])
             novaData = datetime.date(ano, mes, dia)
-            self.data = novaData
 
+            if novaData < datetime.date.today():
+                print("Data invalida. Precisa ser igual o maior que hoje")
+                return False
+
+            self.data = novaData
+            self.status = "a validar"
+            return True
+
+        # Verifica se ha erros de digitacao
+        except(ValueError, IndexError):
+            print("Data invalida. Use o formato DD/MM/AAAA.")
+            return False
+
+    # Atualiza hora da reuniao 
+    def atualizarHora(self, horaInicio:str, horaFim:str):
+        try:
             # HORA INICIO
             horaInicioFormatada = horaInicio.split(":")
             if len(horaInicioFormatada) != 2:
@@ -53,23 +83,97 @@ class Reuniao():
             novaHoraFim = datetime.time(hora, minuto, 0)
 
             # TESTE SE FIM > INICIO
-            if novaHoraFim < novaHoraInicio:
+            if novaHoraFim <= novaHoraInicio:
                 print("Hora marcada para o fim deve ser maior que a hora marcada para o início.")
                 return False
 
             self.horaInicio = novaHoraInicio
             self.horaFim = novaHoraFim
-            
+            self.status = "a validar"
             return True
 
-        # Verifica se há erros de digitação
+        # Verifica se ha erros de digitacao
         except(ValueError, IndexError):
-            print("Data ou horário inválido. Use DD/MM/AAAA para data e HH:MM para horas.")
+            print("Horario invalido. Use o formato HH:MM.")
             return False
 
+    def atualizarParticipantes(self, escolha:str, participantes:list[tuple[str, str]]):
+        match(escolha):
+            case("adicionar"):
+                for email, papel in participantes:
+                    for participante in self.participantes:
+                        if email == participante.email:
+                            print("Participante já está na reuniao.")
+                            return False
+                        
+                for email, papel in participantes:
+                    self.participantes.append(ParticipanteReuniao(email, papel))
+
+                print("Participantes adicionados com sucesso.")
+                self.status = "a validar"
+                return True
+
+            case("editar"):
+                if not self.participantes:
+                    print("Erro! Nao ha participantes na reuniao.")
+                    return False
+                for participante in self.participantes:
+                    for tupla in participantes:
+                        if participante.email == tupla[0]:
+                            participante.setEmail(tupla[0])
+                            participante.setPapel(tupla[1])
+                print("Participantes editados com sucesso.")
+                self.status = "a validar"
+                return True
+
+            case("excluir"):
+                if not self.participantes:
+                    print("Erro! Nao ha participantes na reuniao.")
+                    return False
+                for participante in self.participantes:
+                    for tupla in participantes:
+                        if participante.email == tupla[0]:
+                            self.participantes.remove(participante)
+                print("Participantes removidos com sucesso.")
+                self.status = "a validar"
+                return True
+        return False
+
     def cadastrarReuniao(self):
-        if self.validarHorario():
-            reunioes[self.codigoReuniao] = [self, self.titulo, self.data, self.horaInicio, self.horaFim, self.participantes]
+        if self.validarReuniao():
+            reunioes[self.codigoReuniao] = {
+                "objeto": self, 
+                "titulo": self.titulo,
+                "status": self.status,
+                "data": self.data,
+                "horaInicio": self.horaInicio, 
+                "horaFim": self.horaFim, 
+                "participantes": self.participantes
+                }
             print("Reuniao cadastrada com sucesso.")
             return True
         return False
+    
+class ParticipanteReuniao():
+    def __init__(self, email:str, papel:str):
+            self.email = email
+            self.papel = papel
+
+    def setEmail(self, email):
+        self.email = email
+
+    def setPapel(self, papel):
+        self.papel = papel
+
+reuniao = Reuniao("Teste", [("catarina@", "Emissor"), ("luiza@", "Revisor"), ("lucas@", "Padrao")])
+reuniao.atualizarHora("15:00", "16:00")
+reuniao.atualizarData("24/12/2026")
+reuniao.cadastrarReuniao()
+for codigo in reunioes.values():
+    print(codigo["participantes"][-1].papel)
+print(reunioes)
+
+
+
+# self.data.strftime("%d/%m/%Y")
+# self.horaInicio.strftime("%H:%M")

@@ -1,7 +1,6 @@
-pessoas = {
-    "funcionarios": {},
-    "externos": {}
-}
+#Pessoas
+funcionarios = {}
+externos = {}
 
 reunioes = {
 }

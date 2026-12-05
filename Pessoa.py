@@ -1,5 +1,5 @@
 from abc import ABCMeta, abstractmethod
-from Dados import pessoas
+from Dados import funcionarios, externos
 
 class Pessoa(metaclass = ABCMeta):
     def __init__(self, nome, email):
@@ -21,7 +21,7 @@ class Funcionario(Pessoa):
         self.setor = setor
 
     def cadastrar(self):
-        pessoas["funcionarios"][self.email] = [self, self.nome, self.matricula, self.setor]
+        funcionarios[self.email] = [self, self.nome, self.matricula, self.setor]
         return
 
     def exibir(self):
@@ -35,7 +35,7 @@ class ParticipanteExterno(Pessoa):
         self.telefone = telefone
 
     def cadastrar(self):
-        pessoas["externos"][self.email] = [self, self.nome, self.instituicao, self.telefone]
+        externos[self.email] = [self, self.nome, self.instituicao, self.telefone]
         return
     
     def exibir(self):
