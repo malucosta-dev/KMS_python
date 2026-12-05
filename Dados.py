@@ -1,6 +1,8 @@
 #Pessoas
 funcionarios = {}
-externos = {}
+externos = {
+    'catarina@': []
+}
 
 reunioes = {
 }

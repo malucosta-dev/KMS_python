@@ -3,25 +3,25 @@ import datetime
 from Dados import reunioes, funcionarios, externos
 
 class Reuniao():
-    def __init__(self, titulo:str, participantes:list[tuple[str, str]]):
+    def __init__(self, titulo:str):
         self.codigoReuniao = "".join(str(n) for n in (random.choices(range(9), k=5)))
         self.titulo = titulo
         self.status = "a validar"
         self.data = None
         self.horaInicio = None
         self.horaFim = None
-        self.participantes = [ParticipanteReuniao(email, papel) for email, papel in participantes]
+        self.participantes = []
 
     # Checa reuniao eh valida
     def validarReuniao(self):
 
-        #DATA E HORA
+        # -=DATA E HORA=-
         if (self.data == None) or (self.horaFim == None) or (self.horaInicio == None):
             print("Data ou horarios vazios. Por favor, atualize esses dados.")
             self.status = "invalida"
             return False
 
-        #PARTICIPANTES
+        # -=PARTICIPANTES=-
         if len(self.participantes) < 2:
             print("Reuniao invalida. Reuniao precisa ter, no minmo, 2 participantes.")
             self.status = "invalida"
@@ -29,6 +29,20 @@ class Reuniao():
 
         if len(self.participantes) > 10:
             print("Reuniao invalida. No maximo 10 participantes podem estar na reuniao.")
+            self.status = "invalida"
+            return False
+
+        for participantes in self.participantes:
+            if participantes.papel == "Emissor":
+                pass
+            else:
+                print("Reuniao invalida. Precisa ter, pelo menos, um emissor participando da reuniao.")
+                self.status = "invalida"
+                return False
+
+        # -=TITULO=-
+        if len(self.titulo) == 0:
+            print("Reuniao invalida. Titulo deve ter pelo menos um caractere.")
             self.status = "invalida"
             return False
 
@@ -98,6 +112,11 @@ class Reuniao():
             return False
 
     def atualizarParticipantes(self, escolha:str, participantes:list[tuple[str, str]]):
+        for email, papel in participantes:
+            if papel == "Emissor" and email in externos.keys():
+                print(f"Participante '{email}' invalido! O papel de emissor eh exclusivo de funcionarios.")
+                return False
+
         match(escolha):
             case("adicionar"):
                 emailsUsados = [] # Checagem de duplicidade
@@ -107,12 +126,12 @@ class Reuniao():
                     # Testa se participante já está na reuniao
                     for participante in self.participantes:
                         if email == participante.email:
-                            print("Participante já está na reuniao.")
+                            print(f"Participante '{email}' já está na reuniao.")
                             return False
 
                     # Teste de duplicidade
                     if email in emailsUsados:
-                        print("Conflito! Dois participantes com mesmo email enviados ao mesmo tempo.")
+                        print(f"Conflito! Dois participantes com mesmo email '{email}' enviados ao mesmo tempo.")
                         return False
 
                     # Se tudo der certo, vai para a lista de emails usados e participantes validos
@@ -242,9 +261,11 @@ class ParticipanteReuniao():
     def setPapel(self, papel):
         self.papel = papel
 
-reuniao = Reuniao("Teste", [("catarina@", "Emissor"), ("luiza@", "Revisor"), ("lucas@", "Padrao")])
+reuniao = Reuniao("Teste")
+reuniao.atualizarParticipantes("adicionar", [("catarina@", "Padrao"), ("luiza@", "Revisor"), ("lucas@", "Padrao")])
 reuniao.atualizarHora("15:00", "16:00")
 reuniao.atualizarData("24/12/2026")
+reuniao.exibiReuniao()
 reuniao.atualizarParticipantes("excluir", [("catarina@", None)])
 reuniao.exibiReuniao()
 reuniao.atualizarParticipantes("adicionar", [("catarina@", "Emissor")])
@@ -253,3 +274,7 @@ reuniao.atualizarParticipantes("editar", [("catarina@", "Padrao")])
 reuniao.exibiReuniao()
 reuniao.atualizarParticipantes("a", [("catarina@", "Padrao")])
 reuniao.cadastrarReuniao()
+reuniao.exibiReuniao()
+reuniao.atualizarParticipantes("editar", [("luiza@", "Emissor")])
+reuniao.cadastrarReuniao()
+reuniao.exibiReuniao()
