@@ -130,7 +130,7 @@ class Reuniao():
                 if not self.participantes:
                     print("Erro! Nao ha participantes na reuniao.")
                     return False
-                for participante in self.participantes:
+                for participante in self.participantes[:]:
                     for tupla in participantes:
                         if participante.email == tupla[0]:
                             self.participantes.remove(participante)
@@ -153,6 +153,28 @@ class Reuniao():
             print("Reuniao cadastrada com sucesso.")
             return True
         return False
+
+    def exibiReuniao(self):
+        data_formatada = self.data.strftime("%d/%m/%Y") if self.data else "Não definida"
+        hora_inicio_formatada = self.horaInicio.strftime("%H:%M") if self.horaInicio else "--:--"
+        hora_fim_formatada = self.horaFim.strftime("%H:%M") if self.horaFim else "--:--"
+
+        print("=" * 40)
+        print(f"Código:  {self.codigoReuniao}")
+        print(f"Título:  {self.titulo}")
+        print(f"Status:  {self.status}")
+        print(f"Data:    {data_formatada}")
+        print(f"Horário: {hora_inicio_formatada} às {hora_fim_formatada}")
+        print("Participantes:")
+
+        if not self.participantes:
+            print("  Nenhum participante cadastrado.")
+        else:
+            for participante in self.participantes:
+                print(f"  - {participante.email} ({participante.papel})")
+
+        print("=" * 40)
+
     
 class ParticipanteReuniao():
     def __init__(self, email:str, papel:str):
@@ -169,9 +191,7 @@ reuniao = Reuniao("Teste", [("catarina@", "Emissor"), ("luiza@", "Revisor"), ("l
 reuniao.atualizarHora("15:00", "16:00")
 reuniao.atualizarData("24/12/2026")
 reuniao.cadastrarReuniao()
-for codigo in reunioes.values():
-    print(codigo["participantes"][-1].papel)
-print(reunioes)
+reuniao.exibiReuniao()
 
 
 
