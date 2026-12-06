@@ -11,6 +11,7 @@ class Reuniao():
         self.horaInicio = None
         self.horaFim = None
         self.participantes = []
+        # COLOCAR ATA
 
     # Checa reuniao eh valida
     def validarReuniao(self):
@@ -32,13 +33,12 @@ class Reuniao():
             self.status = "invalida"
             return False
 
-        for participantes in self.participantes:
-            if participantes.papel == "Emissor":
-                pass
-            else:
-                print("Reuniao invalida. Precisa ter, pelo menos, um emissor participando da reuniao.")
-                self.status = "invalida"
-                return False
+        emissores = sum(1 for participante in self.participantes if participante.papel == "Emissor")
+        revisores = sum(1 for pparticipante in self.participantes if pparticipante.papel == "Revisor")
+        if emissores != 1 or revisores != 1:
+            print("Reuniao invalida. A reuniao precisa ter exatamente 1 Emissor e 1 Revisor.")
+            self.status = "invalida"
+            return False
 
         # -=TITULO=-
         if len(self.titulo) == 0:
@@ -113,7 +113,7 @@ class Reuniao():
 
     def atualizarParticipantes(self, escolha:str, participantes:list[tuple[str, str]]):
         for email, papel in participantes:
-            if papel == "Emissor" and email in externos.keys():
+            if papel == "Emissor" and email in externos.keys(): # E REVISOR
                 print(f"Participante '{email}' invalido! O papel de emissor eh exclusivo de funcionarios.")
                 return False
 
