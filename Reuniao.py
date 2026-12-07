@@ -4,14 +4,14 @@ from Dados import reunioes, funcionarios, externos
 
 class Reuniao():
     def __init__(self, titulo:str):
-        self.codigoReuniao = "".join(str(n) for n in (random.choices(range(9), k=5)))
+        self.codigoReuniao = "".join(str(n) for n in (random.choices(range(10), k=5)))
         self.titulo = titulo
         self.status = "a validar"
         self.data = None
         self.horaInicio = None
         self.horaFim = None
         self.participantes = []
-        # COLOCAR ATA
+        self.ata = None
 
     # Checa reuniao eh valida
     def validarReuniao(self):
@@ -261,20 +261,21 @@ class ParticipanteReuniao():
     def setPapel(self, papel):
         self.papel = papel
 
-reuniao = Reuniao("Teste")
-reuniao.atualizarParticipantes("adicionar", [("catarina@", "Padrao"), ("luiza@", "Revisor"), ("lucas@", "Padrao")])
-reuniao.atualizarHora("15:00", "16:00")
-reuniao.atualizarData("24/12/2026")
-reuniao.exibiReuniao()
-reuniao.atualizarParticipantes("excluir", [("catarina@", None)])
-reuniao.exibiReuniao()
-reuniao.atualizarParticipantes("adicionar", [("catarina@", "Emissor")])
-reuniao.exibiReuniao()
-reuniao.atualizarParticipantes("editar", [("catarina@", "Padrao")])
-reuniao.exibiReuniao()
-reuniao.atualizarParticipantes("a", [("catarina@", "Padrao")])
-reuniao.cadastrarReuniao()
-reuniao.exibiReuniao()
-reuniao.atualizarParticipantes("editar", [("luiza@", "Emissor")])
-reuniao.cadastrarReuniao()
-reuniao.exibiReuniao()
+if __name__ == "__main__":
+    reuniao = Reuniao("Teste")
+    reuniao.atualizarParticipantes("adicionar", [("catarina@", "Padrao"), ("luiza@", "Revisor"), ("lucas@", "Padrao")])
+    reuniao.atualizarHora("15:00", "16:00")
+    reuniao.atualizarData("24/12/2026")
+    reuniao.exibiReuniao()
+    reuniao.atualizarParticipantes("excluir", [("catarina@", None)])
+    reuniao.exibiReuniao()
+    reuniao.atualizarParticipantes("adicionar", [("catarina@", "Emissor")])
+    reuniao.exibiReuniao()
+    reuniao.atualizarParticipantes("editar", [("catarina@", "Padrao")])
+    reuniao.exibiReuniao()
+    reuniao.atualizarParticipantes("a", [("catarina@", "Padrao")])
+    reuniao.cadastrarReuniao()
+    reuniao.exibiReuniao()
+    reuniao.atualizarParticipantes("editar", [("luiza@", "Emissor")])
+    reuniao.cadastrarReuniao()
+    reuniao.exibiReuniao()
