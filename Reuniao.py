@@ -261,6 +261,34 @@ class ParticipanteReuniao():
     def setPapel(self, papel):
         self.papel = papel
 
+
+ 
+    def atualizarAta(self, ata, nomeRevisor: str):
+        if self.papel != "Revisor":
+            print("Erro! Apenas revisores podem atualizar a ata. Revisor dessa reunião: {nomeRevisor} ")
+            return False
+        
+        if ata.status == "concluida":
+            print("Ata já foi concluída")
+            return False
+
+        ata.status = "revisando"
+        print("Ata atualizada. Status da ata: revisando")
+        return True
+    
+    def aprovarAta(self, ata, nomeRevisor: str):
+        if self.papel != "Revisor":
+            print("Erro! Apenas revisores podem atualizar a ata. Revisor dessa reunião: {nomeRevisor} ")
+            return False
+        
+        if ata.status == "concluida":
+            print("Ata já foi concluída")
+            return False
+
+        ata.status = "concluida"
+        print("Ata aprovada. Status da ata: concluida")
+        return True
+
 reuniao = Reuniao("Teste")
 reuniao.atualizarParticipantes("adicionar", [("catarina@", "Padrao"), ("luiza@", "Revisor"), ("lucas@", "Padrao")])
 reuniao.atualizarHora("15:00", "16:00")
