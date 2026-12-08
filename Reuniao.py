@@ -46,8 +46,8 @@ class Reuniao():
                 pass
             return False
 
-        emissores = sum(1 for participante in self.participantes if participante.papel == "Emissor")
-        revisores = sum(1 for pparticipante in self.participantes if pparticipante.papel == "Revisor")
+        emissores = sum(1 for participante in self.participantes if participante.papel == "emissor")
+        revisores = sum(1 for pparticipante in self.participantes if pparticipante.papel == "revisor")
         if emissores != 1 or revisores != 1:
             print("Reuniao invalida. A reuniao precisa ter exatamente 1 Emissor e 1 Revisor.")
             self.status = "invalida"
@@ -76,6 +76,8 @@ class Reuniao():
 
     # Atualiza data da reuniao 
     def atualizarData(self, data:str):
+        if self.ata != None:
+            print("Ata da reuniao ja criada. Nao eh possivel fazer mais mudancas.")
         try:
             dataFormatada = data.split("/")
             if len(dataFormatada) != 3:
@@ -110,6 +112,8 @@ class Reuniao():
 
     # Atualiza hora da reuniao 
     def atualizarHora(self, horaInicio:str, horaFim:str):
+        if self.ata != None:
+            print("Ata da reuniao ja criada. Nao eh possivel fazer mais mudancas.")
         try:
             # HORA INICIO
             horaInicioFormatada = horaInicio.split(":")
@@ -157,11 +161,14 @@ class Reuniao():
             return False
 
     def atualizarParticipantes(self, escolha:str, participantes:list[tuple[str, str]]):
+        if self.ata != None:
+            print("Ata da reuniao ja criada. Nao eh possivel fazer mais mudancas.")
+
         for email, papel in participantes:
-            if papel == "Emissor" and email in externos.keys():
+            if papel == "emissor" and email in externos.keys():
                 print(f"Participante '{email}' invalido! O papel de emissor eh exclusivo de funcionarios.")
                 return False
-            if papel == "Revisor" and email in externos.keys():
+            if papel == "revisor" and email in externos.keys():
                 print(f"Participante '{email}' invalido! O papel de revisor eh exclusivo de funcionarios.")
                 return False
 
@@ -286,6 +293,9 @@ class Reuniao():
         return False
 
     def atualizarTitulo(self, titulo:str):
+        if self.ata != None:
+            print("Ata da reuniao ja criada. Nao eh possivel fazer mais mudancas.")
+
         if len(titulo.replace(" ", "")) == 0 or titulo == None:
             print("Erro! Titulo vazio.")
             return False
@@ -348,23 +358,23 @@ class Reuniao():
 if __name__ == "__main__":
     reuniao = Reuniao("     ")
     reuniao.validar()
-    reuniao.atualizarParticipantes("adicionar", [("catarina@", "Padrao"), ("luiza@", "Revisor"), ("lucas@", "Padrao")])
+    reuniao.atualizarParticipantes("adicionar", [("catarina@", "padrao"), ("luiza@", "revisor"), ("lucas@", "padrao")])
     reuniao.atualizarHora("15:00", "16:00")
     reuniao.atualizarData("24/12/2026")
     reuniao.exibir()
     reuniao.atualizarParticipantes("excluir", [("catarina@", None)])
     reuniao.exibir()
-    reuniao.atualizarParticipantes("adicionar", [("catarina@", "Emissor")])
+    reuniao.atualizarParticipantes("adicionar", [("catarina@", "emissor")])
     reuniao.exibir()
-    reuniao.atualizarParticipantes("editar", [("catarina@", "Padrao")])
+    reuniao.atualizarParticipantes("editar", [("catarina@", "padrao")])
     reuniao.exibir()
-    reuniao.atualizarParticipantes("a", [("catarina@", "Padrao")])
+    reuniao.atualizarParticipantes("a", [("catarina@", "padrao")])
     reuniao.validar()
     reuniao.exibir()
-    reuniao.atualizarParticipantes("editar", [("luiza@", "Emissor")])
+    reuniao.atualizarParticipantes("editar", [("luiza@", "emissor")])
     reuniao.validar()
     reuniao.exibir()
-    reuniao.atualizarParticipantes("editar", [("lucas@", "Revisor")])
+    reuniao.atualizarParticipantes("editar", [("lucas@", "revisor")])
     reuniao.validar()
     reuniao.exibir()
     reuniao.atualizarTitulo("Titulo teste")
