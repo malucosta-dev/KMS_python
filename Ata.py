@@ -1,5 +1,6 @@
 import datetime
 from Reuniao import Reuniao
+from Dados import atas
 
 class Ata(Reuniao):
   def __init__(self, reuniao: Reuniao, pauta:str, descricao:str, visibilidade:str = "publica"):
@@ -10,7 +11,7 @@ class Ata(Reuniao):
     self.dataReuniao = reuniao.data
     self.pauta = pauta
     self.descricao = descricao
-    self.status = "a validar"
+    self.status = "emitida"
     self.horaInicio = reuniao.horaInicio
     self.horaFim = reuniao.horaFim
     self.visibilidade = visibilidade
@@ -18,13 +19,22 @@ class Ata(Reuniao):
     self.palavraChave = None
     self.tipo = None
 
+  def _sincronizar_status(self):
+    try:
+      atas[self.codigoReuniao]["status"] = self.status
+    except KeyError:
+      pass
+
   def atualizarPauta(self, pauta:str):
     if len(pauta.replace(" ", "")) == 0 or pauta == None:
       print("Erro! Pauta nao pode estar vazia.")
       return False
 
-    self.status = "a validar"
     self.pauta = pauta
+    try:
+      atas[self.codigoReuniao]["pauta"] = pauta
+    except KeyError:
+      pass
     print("Pauta atualizada com sucesso")
     return True
 
@@ -33,8 +43,11 @@ class Ata(Reuniao):
       print("Erro! Descricao nao pode estar vazia.")
       return False
 
-    self.status = "a validar"
     self.descricao = desc
+    try:
+      atas[self.codigoReuniao]["descricao"] = desc
+    except KeyError:
+      pass
     print("Descricao atualizada com sucesso")
     return True
 
@@ -43,43 +56,41 @@ class Ata(Reuniao):
       print("Visibilidade invalida! Apenas 'Publica' ou 'Privada' sao permitidas")
       return False
 
-    self.status = "a validar"
-    self.descricao = desc
+    self.visibilidade = visibilidade
+    try:
+      atas[self.codigoReuniao]["visibilidade"] = visibilidade
+    except KeyError:
+      pass
     print("Visiblidade atualizada com sucesso")
     return True
 
   def validar(self):
     # -=DATA E HORA=-
-    if (self.data == None) or (self.horaFim == None) or (self.horaInicio == None):
+    if (self.dataReuniao == None) or (self.horaFim == None) or (self.horaInicio == None):
         print("Data ou horarios vazios. Por favor, atualize esses dados.")
-        self.status = "invalida"
         return False
 
     # -=PARTICIPANTES=-
     if len(self.participantes) < 2:
         print("Ata invalida. Ata precisa ter, no minmo, 2 participantes.")
-        self.status = "invalida"
         return False
 
     if len(self.participantes) > 10:
         print("Ata invalida. No maximo 10 participantes podem estar na Ata.")
-        self.status = "invalida"
         return False
 
     emissores = sum(1 for participante in self.participantes if participante.papel == "Emissor")
     revisores = sum(1 for pparticipante in self.participantes if pparticipante.papel == "Revisor")
     if emissores != 1 or revisores != 1:
         print("Ata invalida. A Ata precisa ter exatamente 1 Emissor e 1 Revisor.")
-        self.status = "invalida"
         return False
 
     # -=TITULO=-
     if len(self.titulo.replace(" ", "")) == 0 or self.titulo == None:
         print("Ata invalida. Titulo deve ter pelo menos um caractere.")
-        self.status = "invalida"
         return False
 
-    #-=PAUTA=-
+    # -=PAUTA=-
     if len(self.pauta.replace(" ", "")) == 0 or self.pauta == None:
       print("Ata invalida! Pauta nao pode estar vazia.")
       return False
@@ -95,13 +106,48 @@ class Ata(Reuniao):
       return False
 
     # -=PALAVRA CHAVE=-
-    if len(self.palavraChave) < 1 or len(self.palavraChave) > 5:
+    if not self.palavraChave or len(self.palavraChave) < 1 or len(self.palavraChave) > 5:
         print("Ata invalida! Ata precisa de pelo menos 1 ou no maximo 5 palavras chave.")
+        return False
 
-    self.status = "valida"
     return True
 
-  def exibir(self):
+  def emitir(self):
+    if self.reuniao.status != "valida":
+      print("Reuniao precisa ter o status 'valida' para cadastrar uma ata")
+      return False
+
+    if self.validar():
+      self.status = "emitida"
+      atas[self.codigoReuniao] = {
+          "objeto": self,
+          "titulo": self.titulo,
+          "dataEmissao": self.dataEmissao,
+          "dataReuniao": self.dataReuniao,
+          "pauta": self.pauta,
+          "descricao": self.descricao,
+          "status": self.status,
+          "horaInicio": self.horaInicio,
+          "horaFim": self.horaFim,
+          "visibilidade": self.visibilidade,
+          "participantes": self.participantes,
+          "palavraChave": self.palavraChave,
+          "tipo": self.tipo
+      }
+      print("Ata emitida com sucesso.")
+      return True
+
+    return False
+
+  def exibir(self, usuario):
+    if self.visibilidade == "privada":
+      participantesAta = []
+      for participante in self.participantes:
+        participantesAta.append(participante.email)
+      if usuario not in participantesAta:
+        print("Voce nao tem permissao para visualizar essa ata.")
+        return False
+
     data_emissao = self.dataEmissao.strftime("%d/%m/%Y %H:%M") if self.dataEmissao else "vazio"
     hora_inicio = self.horaInicio.strftime("%H:%M") if self.horaInicio else "vazio"
     hora_fim = self.horaFim.strftime("%H:%M") if self.horaFim else "vazio"
@@ -127,27 +173,9 @@ class Ata(Reuniao):
         print(f"  - {p.email} ({p.papel})")
     print("=" * 40)
 
-  def emitir(self):
-     if self.reuniao.status != "valida":
-        print("Reuniao precisa ter o status 'valida' para cadastrar uma ata")
-        return False
-     
-     if self.validar():
-        self.status = "emitida"
-        print("Ata emitida com sucesso. Aguardando aprovacao do revisor da ata.")
-        return True
 
-     return False
-       
-       
-
-from Reuniao import Reuniao
-
-reuniao = Reuniao("Titulo reuniao")
-reuniao.atualizarData("08/12/2026")
-reuniao.atualizarHora("15:00", "16:00")
-reuniao.atualizarParticipantes("adicionar", [("catarina@", "emissor"),("luiza@", "revisor"), ("lucas@", "padrao")])
-
-ata = Ata(reuniao, "Teste pauta", "Descricao teste")
-ata.atualizarParticipantes("excluir", [("lucas@", None)])
-ata.exibir()
+reuniao = Reuniao("Teste")
+reuniao.atualizarParticipantes("adicionar", [("catarina@", "editor"), ("luiza@", "editor"), ("lucas@", "padrao")])
+ata = Ata(reuniao, "Testar exibicao", "Teste teste teste")
+ata.visibilidade = "privada"
+ata.exibir("catarina@")
