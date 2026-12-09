@@ -1,7 +1,7 @@
 from Pessoa import Funcionario, ParticipanteExterno
 from Reuniao import Reuniao
 from Ata import Ata
-from Dados import reunioes, atas
+from Dados import reunioes, atas, externos
 
 
 class Menu():
@@ -38,6 +38,21 @@ class Menu():
     visitante = ParticipanteExterno(nome, email, instituicao, telefone)
     visitante.cadastrar()
 
+  def atualizar_contato(self): #checar se esta batendo certinho com a classe Pessoa
+    email = input("Email do visitante: ").strip()
+    dados = externos.get(email)
+
+    if dados is None:
+      print("Visitante nao encontrado")
+      return
+
+    telefone = input("Novo telefone: ").strip()
+
+    dados["objeto"].atualizarContato(telefone)
+    dados["telefone"]= telefone
+
+    print("Contato atualizado com sucesso!!")
+
 #======================REUNIAO======================
 
   def registrar_reuniao(self):
@@ -46,21 +61,79 @@ class Menu():
 
     qtd_participantes = input("Quantidade de participantes: ").strip()
 
-    if qtd_participantes.isdigit():
-        for _ in range(int(qtd_participantes)):
-          email=input("Email: ").strip()
-          papel=input("Papel (emissor/revisor/padrao): ").strip().lower()
-          reuniao.atualizarParticipantes("adicionar", [(email, papel)])
+    if not qtd_participantes.isdigit():
+        print("Quantidade invalida!")
+        return
+
+    for _ in range(int(qtd_participantes)):
+      email=input("Email: ").strip()
+      papel=input("Papel (emissor/revisor/padrao): ").strip().lower()
+
+      reuniao.atualizarParticipantes("adicionar", [(email, papel)])
 
     data=input("Data (DD/MM/AAAA)").strip()
     reuniao.atualizarData(data)
 
     inicio=input("Inicio (HH:MM): ").strip()
     fim= input("Fim (HH:MM): ").strip()
+
     reuniao.atualizarHora(inicio, fim)
 
-    if reuniao.emitit():
+    if reuniao.emitir():
       reuniao.exibir()
+
+
+  def atualizar_reuniao(self):
+    codigo = input("Codigo da reuniao: ").strip()
+    dados= reunioes.get(codigo)
+
+    if dados is None:
+      print("Reuniao nao encontrada")
+      return
+
+    reuniao = dados["objeto"]
+
+    if reuniao.ata is None:
+      print("A reuniao ja possui uma ata. Nao pode ser atualizada!")
+      return
+
+    opcoes = input("\nAtualizar:\n1.Titulo\n2.Data\n3.Horario\n4.Participantes\n").strip()
+
+    if opcoes == "1":
+      titulo=input("Novo titulo: ")
+      reuniao.atualizarTitulo(titulo)
+
+    elif opcoes == "2":
+      data=input("Nova data (DD/MM/AAAAA): ").strip()
+      reuniao.atualizarData(data)
+
+    elif opcoes == "3":
+      inicio = input("Nova hora de inicio(HH:MM): ").strip()
+      fim = input("Nova hota de fim(HH:MM): ").strip()
+      reuniao.atualizarHora(inicio, fim)
+
+    elif opcoes == "4":
+      acao = input("adicionar/editar/excluir: ").strip().lower()
+
+      if acao not in ["adicionar", "editar", "excluir"]:
+        print("Acao invalida")
+        return
+
+      email=input("Novo email: ").strip()
+
+      if acao == "excluir":
+        reuniao.atualizarParticipantes(acao, [(email, None)])
+      else:
+        papel= input("Novo papel(emissor/revisor/padrao): ").strip().lower()
+        reuniao.atualizarParticipantes(acao, [(email, papel)])
+
+    else:
+      print("Opcao invalida!")
+      return
+
+    reuniao.validar()
+    reuniao.exibir()
+
 
 #=======================ATA==========================
 
@@ -84,6 +157,7 @@ class Menu():
     ata.atualizarPalavraChave(palavras_chave)
     ata.emitir()
 
+
   def revisar_ata(self):
     codigo=input("Codigo da ata: ").strip()
     dados=atas.get(codigo)
@@ -98,18 +172,31 @@ class Menu():
     if ata.sugestao is not None:
       print("Sugestao do revisor: ", ata.sugestao.descricao)
 
-    resposta = input("Enviar sugestao? (s/n): ").strip().lower()
+      resposta = input("Aceitar sugestao? (s/n): ").strip().lower()
+      aceitar = resposta =="s"
 
-    if resposta == "s":
-      sugestao = input("Sugestao")
-      ata.emitirSugestao(usuario, sugestao)
-    else:
-      aceitar=input("Aceitar a sugestao (se houver)? (s/n): ").strip().lower()
       ata.aprovarAta(usuario, aceitar)
 
+    else:
+        resposta = input("Enviar uma sugestao? (s/n): ").strip().lower()
+
+        if resposta == "s":
+          sugestao = input("Digite sua sugestao: ")
+          ata.emitirSugestao(usuario, sugestao)
+          
+        else:
+          ata.aprovarAta(usuario, False)
+
+
   def buscar_ata(self):
-    termo=input("Buscar por nome, status ou palavrra-chave: ").strip().lower()
+    termo=input("Buscar por nome, status ou palavra-chave: ").strip().lower()
+
+    if not termo:
+      print("Digite um termo para realizar a busca.")
+      return
+    
     usuario= input("Seu email: ").strip()
+    encontrou = False
 
     for dados in atas.values():
       ata = dados["objeto"]
@@ -120,6 +207,49 @@ class Menu():
 
       if encontrou_titulo or encontrou_status or encontrou_palavra_chave:
         ata.exibir(usuario)
+        encontrou= True
+
+    if not encontrou:
+      print("Nenhuma ata encontrada.")
+
+
+  def atualizar_ata(self):
+    codigo=input("Codigo da ata: ").strip()
+    dados=atas.get(codigo)
+
+    if dados is None:
+      print("Ata nao encontrada")
+      return
+
+    ata= dados["objeto"]
+
+    if ata.status =="concluida":
+      print("Ata concluida, nao pode ser atualizada!")
+      return
+
+    opcao = input("\nAtualizar:\n1.Pauta\n2.Descricao\n3.Visibilidade\n4.Palavras-chave\n").strip()
+
+    if opcao == "1":
+      pauta=input("Nova pauta: ")
+      ata.atualizarPauta(pauta)
+
+    elif opcao == "2":
+      descricao=input("Nova descricao: ")
+      ata.atualizarDescricao(descricao)
+
+    elif opcao == "3":
+      visibilidade = input("Alterar visibilidade(publica/privada): ").strip().lower()
+      ata.atualizarVisibilidade(visibilidade)
+
+    elif opcao == "4":
+      palavra= input("Atualizar palavra-chave(separadas por virgula): ").strip().lower()
+
+      palavra_chave = [p.strip() for p in palavra.split(",") if p.strip()]
+
+      ata.atualizarPalavraChave(palavra_chave)
+
+    else:
+      print("Opcao invalida!")
 
 #=======================MENUS======================
 
@@ -131,30 +261,31 @@ class Menu():
         {
           "1": self.menu_cadastro,
           "2": self.menu_reuniao,
-          "3": self.menu_ata},
-          "4")
+          "3": self.menu_ata
+          },"4")
   
   def menu_cadastro(self):#Menu cadastro chamado no principal
     self.acesso(
-      "\n(*CADASTRO*) O que deseja fazer?\n1.Cadastrar funcionario\n2.Cadastrar visitante\n3.Voltar\n",
+      "\n(*CADASTRO*) O que deseja fazer?\n1.Cadastrar funcionario\n2.Cadastrar visitante\n3.Atualizar contato\n4.Voltar\n",
         {
           "1": self.cadastrar_funcionario,
-          "2": self.cadastrar_visitante},
-          "3")
+          "2": self.cadastrar_visitante,
+          "3": self.atualizar_contato
+          },"4")
 
   def menu_reuniao(self):#Menu reuniao chamado no principal
     self.acesso(
-        "\n(*REUNIAO*) O que deseja fazer?\n1.Registrar reuniao\n2.Voltar\n",
-          {
-            "1": self.registrar_reuniao
-            }, "2")
+        "\n(*REUNIAO*) O que deseja fazer?\n1.Registrar reuniao\n2.Atualizar reuniao\n3.Voltar\n",{
+            "1": self.registrar_reuniao,
+            "2": self.atualizar_reuniao},
+              "3")
 
   def menu_ata(self):#Menu ata chamado no principal
     self.acesso(
-        "\n(*ATA*) O que deseja fazer?\n1.Registrar ata\n2.Revisar ata\n3.Buscar ata\n4.Voltar\n",
+        "\n(*ATA*) O que deseja fazer?\n1.Registrar ata\n2.Revisar ata\n3.Buscar ata\n.4.Atualizar ata\n5.Voltar\n",
             {
               "1": self.registrar_ata,
               "2": self.revisar_ata,
-              "3": self.buscar_ata
-              
-            },"4")
+              "3": self.buscar_ata,
+              "4": self.atualizar_ata
+            },"5")
