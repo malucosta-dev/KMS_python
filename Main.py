@@ -17,7 +17,6 @@ validarEntregas = Reuniao("123", "Validar Entregas", ["catarina@gmail.com", "luc
 validarEntregas.atualizarHora("27/11/2026", "11:00", "10:30")
 validarEntregas.cadastrarReuniao()
 """
-
 print(reunioes)
 
 Menu().menu()
