@@ -2,6 +2,7 @@ import datetime
 from Reuniao import Reuniao
 from Dados import atas
 from PalavraChave import PalavraChave
+from Sugestao import Sugestao
 
 class Ata(Reuniao):
   def __init__(self, reuniao: Reuniao, pauta:str, descricao:str, visibilidade:str = "publica"):
@@ -18,6 +19,7 @@ class Ata(Reuniao):
     self.visibilidade = visibilidade
     self.participantes = reuniao.participantes
     self.palavraChave = []
+    self.sugestao = None
 
   def _sincronizar_status(self):
     try:
@@ -141,6 +143,86 @@ class Ata(Reuniao):
 
     return False
 
+
+  def aprovarAta(self, usuario:str, aceitarSugestao:bool=False):
+    if atas.get(self.codigoReuniao, {}).get("objeto") is not self:
+        print("Ata ainda nao foi emitida.")
+        return False
+
+    if self.status == "concluida":
+      print("Ata concluida")
+      return False
+
+    participante = None
+    for p in self.participantes:
+      if p.email == usuario:
+        participante = p
+        break
+
+    if participante is None:
+        print("Voce nao participa dessa ata.")
+        return False
+    
+    #Verifica, com sugestao so o emissor pode aprovar, sem sugestao so o revisor aprova
+    if self.sugestao is not None:
+        if participante.papel != "emissor":
+            print("Essa ata tem uma sugestao, apenas o emissor pode aprovar.")
+            return False
+        self.sugestao.aceita = aceitarSugestao
+    else:
+        if participante.papel != "revisor":
+            print("Apenas o revisor pode aprovar a ata.")
+            return False
+    
+    self.status = "concluida"
+    self._sincronizar_status()
+
+    if self.sugestao is None:
+      print("Ata aprovada. Status: Concluida")
+    elif self.sugestao.aceita:
+      print("Sugestao aceita. Ata aprovada. Status: Concluida") 
+    else:
+      print("Sugestao nao aceita. Ata aprovada. Status: Concluida") #Se o emissor recusa a sugestao, a ata ainda é aprovada, mas sem a sugestao
+    return True
+
+
+  def emitirSugestao(self, usuario:str, descricao:str):
+    if atas.get(self.codigoReuniao, {}).get("objeto") is not self:
+      print("Ata ainda nao foi emitida.")
+      return False
+          
+    if self.status == "concluida":
+              print("Ata concluida")
+              return False
+
+    participante = None
+    for p in self.participantes:
+      if p.email == usuario:
+        participante = p
+        break
+
+    if participante is None:
+              print("Voce nao participa dessa ata")
+              return False
+
+    if participante.papel != "revisor":
+              print("Apenas o revisor pode emitir uma sugestao")
+              return False
+
+    if self.sugestao is not None:
+              print("Essa ata ja tem uma sugestao")
+              return False
+
+    if descricao is None or len(descricao.replace(" ", "")) == 0:
+      print("A sugestao nao pode estar vazia")
+      return False
+          
+    self.sugestao = Sugestao(descricao)
+    self.status = "revisando"
+    self._sincronizar_status()
+    print("Sugestao emitida.")
+    return True
+
   def exibir(self, usuario:str):
     if self.visibilidade == "privada":
       participantesAta = []
@@ -197,6 +279,9 @@ class Ata(Reuniao):
 
 
 reuniao = Reuniao("Teste")
+#Para mostrar "mensagem de erro", e so inverter os papeis de lucas e luiza 
+#Com sugestao apenas o emissor pode aprovar, sem sugestao apenas o revisor aprova
+#Se o emissor reprovar a sugestao a ata ainda sera aprovada, mas sem a sugestao
 reuniao.atualizarParticipantes("adicionar", [("catarina@", "padrao"), ("luiza@", "revisor"), ("lucas@", "emissor")])
 reuniao.atualizarData("20/12/2026")
 reuniao.atualizarHora("15:00", "18:00")
@@ -206,3 +291,7 @@ ata.visibilidade = "privada"
 ata.atualizarPalavraChave(["Teste", "Aleatorio", "Aleatorio", "Aleatorio", "Aleatorio"])
 ata.exibir("catarina@")
 ata.emitir()
+ata.emitirSugestao("luiza@", "Nova Pauta") 
+ata.aprovarAta("lucas@", True)
+
+
