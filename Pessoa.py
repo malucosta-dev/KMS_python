@@ -80,18 +80,21 @@ class ParticipanteExterno(Pessoa):
             return False
         
         # -=EMAIL=-
-        if len(self.titulo.email(" ", "")) == 0 or self.email == None:
+        #if len(self.titulo.email(" ", "")) == 0 or self.email == None:
+        if len(self.email.replace(" ", "")) == 0 or self.email == None: #<----- 
             print("Erro no cadastro! Email vazio.")
             return False
         
         for email in funcionarios.keys():
             if email == self.email:
                 print("Erro no cadastro! Email já existe no sistema")
+                return False #<-----
         
         for email in externos.keys():
             if email == self.email:
                 print("Erro no cadastro! Email já existe no sistema")
-
+                return False#<-----
+            
         # -=TELEFONE=-
         if len(self.telefone.replace(" ", "")) == 0 or self.telefone == None:
             print("Erro no cadastro! Nome vazio.")

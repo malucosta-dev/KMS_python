@@ -265,7 +265,7 @@ class Ata(Reuniao):
     
     termos = [PalavraChave(termo) for termo in termos]
     for termo in termos:
-      if not termo.validarTermo:
+      if not termo.validarTermo():#<----Faltava parenteses
         return False
 
     try:
@@ -278,20 +278,22 @@ class Ata(Reuniao):
     return True
 
 
-reuniao = Reuniao("Teste")
+
+if __name__== "__main__":#<---- Coloquei para nao importar esse teste pro menu
 #Para mostrar "mensagem de erro", e so inverter os papeis de lucas e luiza 
 #Com sugestao apenas o emissor pode aprovar, sem sugestao apenas o revisor aprova
 #Se o emissor reprovar a sugestao a ata ainda sera aprovada, mas sem a sugestao
-reuniao.atualizarParticipantes("adicionar", [("catarina@", "padrao"), ("luiza@", "revisor"), ("lucas@", "emissor")])
-reuniao.atualizarData("20/12/2026")
-reuniao.atualizarHora("15:00", "18:00")
-reuniao.emitir()
-ata = Ata(reuniao, "Testar exibicao", "Teste teste teste")
-ata.visibilidade = "privada"
-ata.atualizarPalavraChave(["Teste", "Aleatorio", "Aleatorio", "Aleatorio", "Aleatorio"])
-ata.exibir("catarina@")
-ata.emitir()
-ata.emitirSugestao("luiza@", "Nova Pauta") 
-ata.aprovarAta("lucas@", True)
+  reuniao = Reuniao("Teste")
+  reuniao.atualizarParticipantes("adicionar", [("catarina@", "padrao"), ("luiza@", "revisor"), ("lucas@", "emissor")])
+  reuniao.atualizarData("20/12/2026")
+  reuniao.atualizarHora("15:00", "18:00")
+  reuniao.emitir()
+  ata = Ata(reuniao, "Testar exibicao", "Teste teste teste")
+  ata.visibilidade = "privada"
+  ata.atualizarPalavraChave(["Teste", "Aleatorio", "Aleatorio", "Aleatorio", "Aleatorio"])
+  ata.exibir("catarina@")
+  ata.emitir()
+  ata.emitirSugestao("luiza@", "Nova Pauta") 
+  ata.aprovarAta("lucas@", True)
 
 
