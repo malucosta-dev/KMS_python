@@ -8,11 +8,11 @@ class Pessoa(metaclass = ABCMeta):
 
     @abstractmethod
     def cadastrar(self):
-        return
+        return True
 
     @abstractmethod
     def exibir(self):
-        return
+        return True
 
 class Funcionario(Pessoa):
     def __init__(self, nome:str, email:str, matricula:str, setor:str):
@@ -34,10 +34,12 @@ class Funcionario(Pessoa):
         for email in funcionarios.keys():
             if email == self.email:
                 print("Erro no cadastro! Email já existe no sistema")
+                return False
 
         for email in externos.keys():
             if email == self.email:
                 print("Erro no cadastro! Email já existe no sistema")
+                return False
 
         # -=MATRICULA=-
         if len(self.matricula.replace(" ", "")) == 0 or self.matricula == None:
@@ -65,7 +67,7 @@ class Funcionario(Pessoa):
 
     def exibir(self):
         print(f"Nome: {self.nome}\nEmail: {self.email}\nMatricula: {self.matricula}\nSetor: {self.setor}")
-        return
+        return True
     
 class ParticipanteExterno(Pessoa):
     def __init__(self, nome:str, email:str, instituicao:str, telefone:str):
@@ -88,13 +90,13 @@ class ParticipanteExterno(Pessoa):
         for email in funcionarios.keys():
             if email == self.email:
                 print("Erro no cadastro! Email já existe no sistema")
-                return False #<-----
+                return False
         
         for email in externos.keys():
             if email == self.email:
                 print("Erro no cadastro! Email já existe no sistema")
-                return False#<-----
-            
+                return False
+
         # -=TELEFONE=-
         if len(self.telefone.replace(" ", "")) == 0 or self.telefone == None:
             print("Erro no cadastro! Nome vazio.")
@@ -116,8 +118,8 @@ class ParticipanteExterno(Pessoa):
     
     def exibir(self):
         print(f"Nome: {self.nome}\nEmail: {self.email}\nInstituicao: {self.instituicao}\nTelefone: {self.telefone}")
-        return
+        return True
     
     def atualizarContato(self, telefoneNovo):
         self.telefone = telefoneNovo
-        return
+        return True
