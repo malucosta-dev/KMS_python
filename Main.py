@@ -2,6 +2,7 @@ from Pessoa import Funcionario
 from Pessoa import ParticipanteExterno
 from Reuniao import Reuniao
 from Dados import reunioes
+from Menu import Menu
 
 catarina = Funcionario("Catarina", "catarina@gmail.com", "676767", "Finaceiro")
 lucas = Funcionario("Lucas", "lucas@gmail.com", "696969", "RH")
